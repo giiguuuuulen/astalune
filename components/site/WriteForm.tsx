@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { saveDraft, type Mood, type Visibility } from "@/lib/drafts";
 import { MAX_DREAM_CHARS, MIN_DREAM_CHARS } from "@/lib/limits";
+import { STATIC_DEMO, dreamHref, saveLocalScene } from "@/lib/staticDemo";
 import { useDream } from "@/lib/store";
 import { ArchiveDrawer } from "@/components/hud/ArchiveDrawer";
 import { HudKey } from "@/components/hud/HudKey";
@@ -48,6 +49,15 @@ export function WriteForm({ dict, lang }: Props) {
       return;
     }
     setStatus("sending");
+    if (STATIC_DEMO) {
+      // No server on the static demo: interpret in the browser and keep the scene on this device.
+      const { parseDreamLocally } = await import("@/lib/scene/localParser");
+      const id = crypto.randomUUID();
+      saveLocalScene(id, parseDreamLocally(body.text, mood));
+      saveDraft({ ...body, visibility: "private", dreamId: id });
+      router.push(dreamHref(lang, id));
+      return;
+    }
     try {
       const res = await fetch("/api/dreams", {
         method: "POST",
@@ -58,7 +68,7 @@ export function WriteForm({ dict, lang }: Props) {
       if (!res.ok) return setStatus("error");
       const { id } = (await res.json()) as { id: string };
       saveDraft({ ...body, dreamId: id });
-      router.push(`/${lang}/d/${id}`);
+      router.push(dreamHref(lang, id));
     } catch {
       setStatus("error");
     }

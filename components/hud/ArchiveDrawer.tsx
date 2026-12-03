@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useDream } from "@/lib/store";
 import { readDrafts, subscribeDrafts, type DreamDraft } from "@/lib/drafts";
+import { dreamHref } from "@/lib/staticDemo";
 
 type Props = {
   labels: { title: string; empty: string; close: string; draft: string };
@@ -72,7 +73,7 @@ export function ArchiveDrawer({ labels, locale }: Props) {
               {drafts.map((d) => (
                 <li key={d.id}>
                   <Link
-                    href={d.dreamId ? `/${locale}/d/${d.dreamId}` : `/${locale}/write`}
+                    href={d.dreamId ? dreamHref(locale, d.dreamId) : `/${locale}/write`}
                     onClick={() => setOpen(false)}
                     className="block border-2 border-ink bg-paper p-4 shadow-[4px_4px_0_var(--ink)] transition-transform hover:-translate-y-0.5"
                   >

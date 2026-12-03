@@ -107,6 +107,8 @@
     "newDream": "New dream",
     "beat": "Part",
     "localParser": "Test mode: no AI key configured, so a simple keyword parser was used.",
-    "end": "And then you woke up."
+    "end": "And then you woke up.",
+    "missingLocal": "This dream isn't saved on this device.",
+    "demoNote": "Demo: the dream is built in your browser by a simple keyword parser and stays on this device."
   }
 }

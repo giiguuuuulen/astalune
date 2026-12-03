@@ -1,0 +1,88 @@
+# Publishes the static demo of Astralune to GitHub Pages on every push to main.
+# Pages only serves static files, so the API, database and /d/[id] pages are left
+# out and dreams are interpreted in the browser (see lib/staticDemo.ts).
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4 # version comes from package.json "packageManager"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm lint
+
+      - run: pnpm test
+
+      - name: Drop server-only routes (not possible on a static host)
+        run: rm -rf app/api "app/[lang]/d" proxy.ts
+
+      - name: Static export
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_STATIC_DEMO: "1"
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+
+      - name: Root page picks mn/en (the proxy does this on a server)
+        run: |
+          cat > out/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="mn">
+            <head>
+              <meta charset="utf-8" />
+              <title>Astralune</title>
+              <script>
+                var langs = navigator.languages || [navigator.language || ""];
+                var pick = "mn";
+                for (var i = 0; i < langs.length; i++) {
+                  var base = String(langs[i]).toLowerCase().split("-")[0];
+                  if (base === "mn" || base === "en") { pick = base; break; }
+                }
+                location.replace("./" + pick + "/");
+              </script>
+            </head>
+            <body>
+              <a href="./mn/">Монгол</a> · <a href="./en/">English</a>
+            </body>
+          </html>
+          HTML
+          touch out/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 import type { PublicDream } from "@/lib/dreams";
 import { captionLines } from "@/lib/scene/schema";
+import { STATIC_DEMO } from "@/lib/staticDemo";
 import { useDream } from "@/lib/store";
 import { ArchiveDrawer } from "@/components/hud/ArchiveDrawer";
 import { Coordinates } from "@/components/hud/Coordinates";
@@ -141,7 +142,7 @@ function ShareButton({ dict, dream }: { dict: Dictionary; dream: PublicDream }) 
   );
 }
 
-function DreamReady({ dict, lang, dream }: { dict: Dictionary; lang: string; dream: PublicDream & { scene: NonNullable<PublicDream["scene"]> } }) {
+export function DreamReady({ dict, lang, dream }: { dict: Dictionary; lang: string; dream: PublicDream & { scene: NonNullable<PublicDream["scene"]> } }) {
   const { scene } = dream;
   const section = useDream((s) => s.section);
   const router = useRouter();
@@ -189,7 +190,7 @@ function DreamReady({ dict, lang, dream }: { dict: Dictionary; lang: string; dre
       </div>
       {dream.model === "local-keywords" && (
         <p className="pointer-events-none fixed inset-x-0 bottom-28 z-30 mx-auto w-fit max-w-[80vw] bg-paper/80 px-3 py-1 text-center font-mono text-[11px] sm:bottom-6">
-          {dict.dream.localParser}
+          {STATIC_DEMO ? dict.dream.demoNote : dict.dream.localParser}
         </p>
       )}
 

@@ -19,6 +19,15 @@ Node 22+ хэрэгтэй (`nvm use 22`).
 - **Өгөгдлийн сан:** `DATABASE_URL` тохируулсан бол Postgres-д холбогдоно. Тохируулаагүй бол PGlite (`.data/pglite`) ашиглана, тусдаа сервер шаардлагагүй. Migration эхний хүсэлтээр автоматаар ажиллана.
 - **Schema өөрчлөх:** `lib/db/schema.ts`-г засаад `pnpm db:generate` ажиллуулна.
 
+## GitHub Pages демо
+
+`main` руу push хийх бүрт [.github/workflows/pages.yml](.github/workflows/pages.yml) статик демо хувилбарыг бүтээж GitHub Pages-д нийтэлнэ: https://giiguuuuulen.github.io/astalune/
+
+- Pages зөвхөн статик файл үйлчилдэг тул API, өгөгдлийн сан, `/d/[id]` болон `proxy.ts` демо build-д ордоггүй.
+- Зүүдийг browser дотор локал задлагч задалж, `localStorage`-д хадгална. `/[lang]/view#<id>` хуудсаар харна ([lib/staticDemo.ts](lib/staticDemo.ts)).
+- Claude болон хуваалцах линк зөвхөн серверт (жишээ нь Vercel) байршуулсан бүрэн хувилбарт ажиллана.
+- Локал дээр турших: `rm -rf app/api "app/[lang]/d" proxy.ts` хийсний дараа `NEXT_PUBLIC_STATIC_DEMO=1 pnpm build` ажиллуулна (дараа нь `git checkout .` хийнэ).
+
 ## Урсгал
 
 ```
